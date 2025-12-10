@@ -146,124 +146,143 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#f0f4f0] via-[#e8f0e8] to-[#dfe8df] p-6 flex justify-center text-[#3b4b3b]">
-      <div className="w-full max-w-4xl space-y-6">
-        <h1 className="text-2xl font-bold text-center text-[#4f7a4f]">
-          Positions Dashboard
-        </h1>
+    // Feminine/Rose Gold Theme
+    <div className="min-h-screen bg-[#f9f5f5] p-6 flex justify-center text-[#4b3c3c]">
+      <div className="w-full max-w-4xl space-y-8">
 
-        <div className="flex justify-center gap-3">
-          <Button className="bg-[#a0d0a0] hover:bg-[#7cb17c] text-white" onClick={fetchPositions}>
-            Refresh
-          </Button>
-          <Button variant="destructive" onClick={handleLogout}>
-            Logout
-          </Button>
+        {/* Title and Global Actions */}
+        <div className="flex justify-between items-center px-4">
+          {/* TITLE CHANGE */}
+          <h1 className="text-3xl font-serif font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#d6a3c0] to-[#b886a0] tracking-wider">
+            💼 Position Management Board
+          </h1>
+          <div className="flex gap-3">
+            <Button 
+              className="bg-[#e0b0d0] hover:bg-[#d6a3c0] text-white" 
+              onClick={fetchPositions}
+            >
+              Refresh Board
+            </Button>
+            <Button 
+              variant="destructive" 
+              className="bg-red-500 hover:bg-red-600 text-white" 
+              onClick={handleLogout}
+            >
+              Logout
+            </Button>
+          </div>
         </div>
 
-        <Card className="bg-[#ffffffee] border border-[#d4e0d4] shadow-md backdrop-blur-sm">
-          <CardContent className="p-6">
-            <h2 className="text-lg font-semibold text-center mb-4 text-[#4f7a4f]">
-              {editingId ? "Edit Position" : "Create Position"}
+        {/* --- MAIN STRUCTURE: Form and List Side-by-Side --- */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          {/* COLUMN 1: Form Card */}
+          <div className="lg:col-span-1">
+            <Card className="bg-white border border-[#e8dcdc] shadow-xl shadow-pink-100/50 rounded-xl sticky top-6">
+              <CardContent className="p-6 space-y-4">
+                {/* HEADING CHANGE */}
+                <h2 className="text-xl font-semibold text-center text-[#b886a0] font-serif">
+                  {editingId ? "✏️ Edit Position" : "➕ Add New Position"}
+                </h2>
+
+                <form onSubmit={handleCreateOrUpdate} className="space-y-4">
+                  <Input
+                    // PLACEHOLDER CHANGE
+                    placeholder="Position Code (e.g., HR-MNGR)"
+                    value={positionCode}
+                    onChange={(e) => setPositionCode(e.target.value)}
+                    required
+                    className="bg-[#fff9f9] text-[#4b3c3c] border-[#f0e4e4] focus:border-[#d6a3c0] transition-colors"
+                  />
+                  <Input
+                    // PLACEHOLDER CHANGE
+                    placeholder="Position Name (e.g., Human Resources Manager)"
+                    value={positionName}
+                    onChange={(e) => setPositionName(e.target.value)}
+                    required
+                    className="bg-[#fff9f9] text-[#4b3c3c] border-[#f0e4e4] focus:border-[#d6a3c0] transition-colors"
+                  />
+                  
+                  {error && <p className="text-red-500 text-sm text-center">{error}</p>}
+
+                  <div className="flex gap-2">
+                    <Button 
+                      className="flex-1 bg-[#d6a3c0] hover:bg-[#b886a0] text-white font-bold"
+                      type="submit"
+                    >
+                      {/* BUTTON TEXT CHANGE */}
+                      {editingId ? "Update Position" : "Add Position"}
+                    </Button>
+
+                    {editingId && (
+                      <Button
+                        variant="outline"
+                        className="flex-1 border-[#d6a3c0] text-[#b886a0] hover:bg-[#fff0f0]"
+                        onClick={() => {
+                          setEditingId(null);
+                          setPositionCode("");
+                          setPositionName("");
+                        }}
+                      >
+                        Cancel Edit
+                      </Button>
+                    )}
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* COLUMN 2 & 3: Position Grid */}
+          <div className="lg:col-span-2">
+            {/* HEADING CHANGE */}
+            <h2 className="text-2xl font-serif font-bold text-[#b886a0] mb-4 border-b border-[#e8dcdc] pb-2">
+              Current Positions {loading && " (Loading...)"} 
             </h2>
-
-            <form onSubmit={handleCreateOrUpdate} className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <Input
-                placeholder="Position Code"
-                value={positionCode}
-                onChange={(e) => setPositionCode(e.target.value)}
-                required
-                className="bg-[#edf5ed] text-[#3b4b3b] border-[#c8dcc8] placeholder-[#6b8a6b]"
-              />
-              <Input
-                placeholder="Position Name"
-                value={positionName}
-                onChange={(e) => setPositionName(e.target.value)}
-                required
-                className="bg-[#edf5ed] text-[#3b4b3b] border-[#c8dcc8] placeholder-[#6b8a6b]"
-              />
-
-              <div className="flex gap-2">
-                <Button className="flex-1 bg-[#a0d0a0] hover:bg-[#7cb17c] text-white" type="submit">
-                  {editingId ? "Update" : "Create"}
-                </Button>
-
-                {editingId && (
-                  <Button
-                    variant="outline"
-                    className="flex-1 border-[#a0d0a0] text-[#4f7a4f] hover:bg-[#edf5ed]"
-                    onClick={() => {
-                      setEditingId(null);
-                      setPositionCode("");
-                      setPositionName("");
-                    }}
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {positions.length === 0 && !loading ? (
+                <p className="col-span-2 text-center text-[#7c6a6a] py-10">No positions yet. Create your first position in the panel on the left!</p>
+              ) : (
+                positions.map((p) => (
+                  <div
+                    key={p.position_id}
+                    className="bg-white border-t-4 border-[#d6a3c0] shadow-md rounded-lg p-4 space-y-3 transition-shadow hover:shadow-lg hover:shadow-pink-100/70"
                   >
-                    Cancel
-                  </Button>
-                )}
-              </div>
-            </form>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <p className="font-bold text-[#4b3c3c] text-lg">{p.position_name}</p>
+                        <p className="text-xs font-mono text-[#b886a0] mt-1">Code: {p.position_code}</p>
+                      </div>
+                      <span className="text-xs font-semibold text-white bg-[#e0b0d0] px-2 py-0.5 rounded-full shadow-inner">
+                        NEW
+                      </span>
+                    </div>
 
-            {error && <p className="text-red-600 text-center mt-3">{error}</p>}
-          </CardContent>
-        </Card>
-
-        <Card className="bg-[#ffffffee] border border-[#d4e0d4] shadow-md backdrop-blur-sm">
-          <CardContent className="p-6">
-            <h2 className="text-lg font-semibold text-center mb-4 text-[#4f7a4f]">
-              Positions List {loading && "(loading...)"}
-            </h2>
-
-            <div className="overflow-x-auto">
-              <table className="w-full bg-[#f9f9f9] border text-left">
-                <thead className="bg-[#edf5ed]">
-                  <tr>
-                    <th className="px-4 py-2 border border-[#c8dcc8]">ID</th>
-                    <th className="px-4 py-2 border border-[#c8dcc8]">Code</th>
-                    <th className="px-4 py-2 border border-[#c8dcc8]">Name</th>
-                    <th className="px-4 py-2 border border-[#c8dcc8]">Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {positions.length === 0 && !loading && (
-                    <tr>
-                      <td colSpan={4} className="text-center py-6 text-gray-500">
-                        No positions found.
-                      </td>
-                    </tr>
-                  )}
-
-                  {positions.map((p) => (
-                    <tr key={p.position_id} className="border-t border-[#c8dcc8]">
-                      <td className="px-4 py-2 border border-[#c8dcc8]">{p.position_id}</td>
-                      <td className="px-4 py-2 border border-[#c8dcc8]">{p.position_code}</td>
-                      <td className="px-4 py-2 border border-[#c8dcc8]">{p.position_name}</td>
-                      <td className="px-4 py-2 border border-[#c8dcc8]">
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="border-[#a0d0a0] text-[#4f7a4f] hover:bg-[#edf5ed]"
-                            onClick={() => startEdit(p)}
-                          >
-                            Edit
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                          >
-                            Delete
-                          </Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                    <div className="flex justify-end gap-2 border-t border-[#f0e4e4] pt-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-[#d6a3c0] text-[#b886a0] hover:bg-[#fcf5f5]"
+                        onClick={() => startEdit(p)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="bg-red-500 hover:bg-red-600 text-white"
+                        onClick={() => handleDelete(p.position_id)}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );
